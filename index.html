@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- [可替換] 網頁標題 -->
+  <title>李維 Willy | 系統架構與雲端工程師</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. 色彩變數與基礎設定（陽光、大海意象）
+       ========================================================================== */
+    :root {
+      --bg-white: #FFFFFF;          /* 純淨貝殼白 */
+      --bg-seafoam: #F0F9FF;        /* 淺海浪花藍（區塊交替底色） */
+      --bg-sand: #FFFBEB;           /* 暖陽沙灘微光 */
+      --text-deep: #0F172A;         /* 深海藍黑（主標題，高對比清晰） */
+      --text-body: #475569;         /* 海岸岩灰藍（內文） */
+      --text-muted: #64748B;        /* 次要說明文字 */
+      --ocean-primary: #0284C7;     /* 晴空湛藍（主強調色） */
+      --ocean-light: #38BDF8;       /* 淺灘碧藍（漸層亮點） */
+      --sun-gold: #F59E0B;          /* 陽光金（點綴與徽章） */
+      --sun-warm: #FEF3C7;          /* 暖陽淺黃（標籤底色） */
+      --border-wave: #E0F2FE;       /* 淺水波邊框線 */
+      --shadow-ocean: 0 12px 32px -8px rgba(2, 132, 199, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-white);
+      color: var(--text-deep);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    /* 區塊標題樣式 */
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ocean-primary);
+      background: #E0F2FE;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.85rem, 4vw, 2.4rem);
+      font-weight: 700;
+      color: var(--text-deep);
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       2. 導覽列（Navbar - 清爽毛玻璃白）
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-wave);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 72px;
+    }
+
+    .brand-logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-deep);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo .sun-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--sun-gold);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 34px;
+    }
+
+    .nav-links a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-body);
+      position: relative;
+      padding: 4px 0;
+    }
+
+    .nav-links a:hover {
+      color: var(--ocean-primary);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--ocean-primary);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-deep);
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       3. 首頁主視覺（Hero Section - 陽光灑落海面）
+       ========================================================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 20px 160px;
+      background: 
+        radial-gradient(circle at 82% 18%, rgba(253, 224, 71, 0.38) 0%, rgba(254, 243, 199, 0.15) 28%, transparent 55%),
+        radial-gradient(circle at 15% 30%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 55%, #FFFFFF 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      max-width: 780px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #BAE6FD;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ocean-primary);
+      margin-bottom: 24px;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.08);
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+      color: var(--text-deep);
+      margin-bottom: 20px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #0284C7, #0EA5E9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-slogan {
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+      color: var(--text-body);
+      font-weight: 400;
+      max-width: 620px;
+      margin: 0 auto 40px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #0284C7, #0EA5E9);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.38);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 30px;
+      background: #FFFFFF;
+      color: var(--ocean-primary);
+      border: 1px solid #BAE6FD;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 999px;
+    }
+
+    .btn-secondary:hover {
+      background: #F0F9FF;
+      transform: translateY(-2px);
+    }
+
+    /* 碧海波浪 SVG 律動 */
+    .ocean-waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .parallax-waves > use {
+      animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite;
+    }
+    .parallax-waves > use:nth-child(1) { animation-delay: -2s; animation-duration: 11s; }
+    .parallax-waves > use:nth-child(2) { animation-delay: -4s; animation-duration: 16s; }
+    .parallax-waves > use:nth-child(3) { animation-delay: -5s; animation-duration: 22s; }
+
+    @keyframes move-forever {
+      0% { transform: translate3d(-90px, 0, 0); }
+      100% { transform: translate3d(85px, 0, 0); }
+    }
+
+    /* ==========================================================================
+       4. 關於我（About Me）
+       ========================================================================== */
+    .about-section {
+      background-color: var(--bg-white);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .profile-card {
+      background: linear-gradient(160deg, #F0F9FF 0%, #FFFFFF 100%);
+      border: 1px solid #BAE6FD;
+      border-radius: 24px;
+      padding: 42px 30px;
+      text-align: center;
+      box-shadow: var(--shadow-ocean);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 卡片右上角暖陽裝飾 */
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.25), transparent 70%);
+    }
+
+    .avatar-circle {
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284C7, #38BDF8);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.25);
+      border: 4px solid #FFFFFF;
+    }
+
+    .profile-role {
+      color: var(--ocean-primary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .profile-location {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: #B45309;
+      background: var(--sun-warm);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .about-text p {
+      color: var(--text-body);
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+    }
+
+    .about-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 32px;
+    }
+
+    .highlight-box {
+      background: var(--bg-seafoam);
+      padding: 18px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-wave);
+      text-align: center;
+    }
+
+    .highlight-box h4 {
+      font-size: 1.5rem;
+      color: var(--ocean-primary);
+      font-weight: 700;
+    }
+
+    .highlight-box span {
+      font-size: 0.84rem;
+      color: var(--text-body);
+    }
+
+    /* ==========================================================================
+       5. 經歷與核心技能（Skills & Experience）
+       ========================================================================== */
+    .experience-section {
+      background-color: var(--bg-seafoam);
+    }
+
+    .dual-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+    }
+
+    .sub-heading {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      color: var(--text-deep);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub-heading::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--sun-gold);
+    }
+
+    /* 時間軸 */
+    .timeline {
+      border-left: 2px solid #BAE6FD;
+      padding-left: 26px;
+      margin-left: 8px;
+    }
+
+    .timeline-item {
+      position: relative;
+      background: var(--bg-white);
+      padding: 22px 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border-wave);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.05);
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -34px;
+      top: 26px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ocean-primary);
+      border: 3px solid #E0F2FE;
+    }
+
+    .timeline-date {
+      font-size: 0.82rem;
+      color: var(--ocean-primary);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .timeline-role {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-deep);
+    }
+
+    .timeline-company {
+      font-size: 0.9rem;
+      color: #D97706;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .timeline-desc {
+      font-size: 0.94rem;
+      color: var(--text-body);
+    }
+
+    /* 技能卡片 */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .skill-card {
+      background: var(--bg-white);
+      padding: 24px 26px;
+      border-radius: 16px;
+      border: 1px solid var(--border-wave);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.05);
+      transition: transform 0.3s ease;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .skill-card h4 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: var(--text-deep);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 0.83rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      color: #0369A1;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       6. 精選專案（Projects）
+       ========================================================================== */
+    .projects-section {
+      background-color: var(--bg-white);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+    }
+
+    .project-card {
+      background: var(--bg-white);
+      border: 1px solid #E0F2FE;
+      border-radius: 20px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-ocean);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--ocean-light);
+    }
+
+    .project-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #B45309;
+      background: var(--sun-warm);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      width: fit-content;
+    }
+
+    .project-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-deep);
+    }
+
+    .project-desc {
+      font-size: 0.95rem;
+      color: var(--text-body);
+      margin-bottom: 24px;
+    }
+
+    .project-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .project-tech {
+      font-size: 0.82rem;
+      color: var(--ocean-primary);
+      font-weight: 600;
+    }
+
+    .project-link {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-deep);
+    }
+
+    .project-link:hover {
+      color: var(--ocean-primary);
+    }
+
+    /* ==========================================================================
+       7. 聯絡方式與頁尾（Contact & Footer）
+       ========================================================================== */
+    .contact-section {
+      background: linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%);
+      text-align: center;
+      padding: 90px 0 50px;
+    }
+
+    .contact-box {
+      max-width: 620px;
+      margin: 0 auto 50px;
+    }
+
+    .contact-box h2 {
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      margin-bottom: 14px;
+      color: var(--text-deep);
+    }
+
+    .contact-box p {
+      color: var(--text-body);
+      margin-bottom: 30px;
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .social-btn {
+      padding: 10px 22px;
+      background: #FFFFFF;
+      border: 1px solid #BAE6FD;
+      border-radius: 999px;
+      color: var(--ocean-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.06);
+    }
+
+    .social-btn:hover {
+      background: var(--ocean-primary);
+      color: #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    .copyright {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding-top: 28px;
+      border-top: 1px solid rgba(2, 132, 199, 0.15);
+    }
+
+    /* ==========================================================================
+       8. 滾動進場動畫 & RWD
+       ========================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .about-grid,
+      .dual-layout {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 72px;
+        left: 0;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.98);
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+        border-bottom: 1px solid var(--border-wave);
+      }
+
+      .nav-links.open {
+        max-height: 300px;
+        padding: 14px 0;
+      }
+
+      .nav-links a {
+        padding: 13px 0;
+        width: 100%;
+        text-align: center;
+      }
+
+      .about-highlights {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 導覽列 ==================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand-logo"><span class="sun-dot"></span>WILLY LI</a>
+      
+      <button class="menu-toggle" id="menuToggle" aria-label="開啟選單">☰</button>
+      
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#about">關於我</a></li>
+          <li><a href="#experience">經歷與技能</a></li>
+          <li><a href="#projects">精選專案</a></li>
+          <li><a href="#contact">聯絡方式</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 首頁主視覺（Hero） ==================== -->
+  <section class="hero" id="home">
+    <div class="hero-content" id="heroParallax">
+      <div class="hero-badge">☀️ SYSTEM &amp; CLOUD ENGINEER</div>
+      
+      <h1 class="hero-title">你好，我是 <span>李維 Willy</span></h1>
+      
+      <!-- [可替換] 個人標語 -->
+      <p class="hero-slogan">
+        熱愛陽光與大海的系統工程師——以開闊的視野規劃雲端與網路架構，讓每一次服務交付都如海風般穩定流暢。
+      </p>
+      
+      <div class="hero-actions">
+        <a href="#about" class="btn-primary">認識我更多 ↓</a>
+        <a href="#contact" class="btn-secondary">與我聯繫</a>
+      </div>
+    </div>
+
+    <!-- 陽光碧海波浪 SVG 律動 -->
+    <svg class="ocean-waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+      <defs>
+        <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+      </defs>
+      <g class="parallax-waves">
+        <use href="#gentle-wave" x="48" y="0" fill="rgba(56, 189, 248, 0.25)" />
+        <use href="#gentle-wave" x="48" y="3" fill="rgba(186, 230, 253, 0.55)" />
+        <use href="#gentle-wave" x="48" y="6" fill="#FFFFFF" />
+      </g>
+    </svg>
+  </section>
+
+  <!-- ==================== 關於我（About Me） ==================== -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">ABOUT ME</span>
+        <h2 class="section-title">關於李維 Willy</h2>
+      </div>
+
+      <div class="about-grid reveal">
+        <div class="profile-card">
+          <!-- [可替換] 若要放真實大頭照，可將此 div 換成 <img src="你的照片網址" alt="李維 Willy" style="width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 22px;border:4px solid #fff;"> -->
+          <div class="avatar-circle">Willy</div>
+          <h3>李維 Willy</h3>
+          <p class="profile-role">ERP 系統與雲端架構工程師</p>
+          <span class="profile-location">☀️ 台灣 · 台中</span>
+        </div>
+
+        <div class="about-text">
+          <!-- [可替換] 個人背景簡介 -->
+          <p>
+            嗨！我是李維（Willy），目前專注於企業 ERP 系統建置、AWS 雲端架構與資料庫維運。過去擁有醫療與大型教育網路基礎設施的實戰維運經驗，熟悉從底層交換器路由到上層 Linux 伺服器與虛擬化平台的完整技術棧。
+          </p>
+          <p>
+            我相信好的系統架構就像陽光下的海洋——表面平靜自在，底層卻蘊含強大而穩固的能量。工作之餘，我是一名水肺潛水員，喜歡探索海洋世界，也在自宅架設 Proxmox VE 與 NAS 實驗室持續精進技術。
+          </p>
+
+          <!-- [可替換] 關鍵數據 -->
+          <div class="about-highlights">
+            <div class="highlight-box">
+              <h4>RHCSA</h4>
+              <span>Red Hat 系統管理認證</span>
+            </div>
+            <div class="highlight-box">
+              <h4>300+ 台</h4>
+              <span>跨據點網路設備部署經驗</span>
+            </div>
+            <div class="highlight-box">
+              <h4>Cloud &amp; ERP</h4>
+              <span>AWS 與企業系統整合</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 經歷與核心技能（Skills & Experience） ==================== -->
+  <section class="experience-section" id="experience">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">EXPERIENCE &amp; SKILLS</span>
+        <h2 class="section-title">經歷與技術專長</h2>
+      </div>
+
+      <div class="dual-layout reveal">
+        <!-- 左欄：工作經歷 -->
+        <div>
+          <h3 class="sub-heading">職涯歷程</h3>
+          <div class="timeline">
+            <!-- [可替換] 經歷 1 -->
+            <div class="timeline-item">
+              <div class="timeline-date">2026.09 - PRESENT</div>
+              <h4 class="timeline-role">ERP 電腦與系統工程師</h4>
+              <div class="timeline-company">系統部 · 企業應用與雲端架構</div>
+              <p class="timeline-desc">
+                負責企業 ERP 系統環境導入、AWS EC2 與 Amplify 部署、PostgreSQL 資料庫設定與系統效能診斷。
+              </p>
+            </div>
+
+            <!-- [可替換] 經歷 2 -->
+            <div class="timeline-item">
+              <div class="timeline-date">2025.11 - 2026.08</div>
+              <h4 class="timeline-role">網路系統維運工程師</h4>
+              <div class="timeline-company">資訊系統維運服務</div>
+              <p class="timeline-desc">
+                管理大型機構與醫療環境之 Cisco、HPE、Zyxel 核心交換器，協調跨校區網路設備汰換專案（涵蓋上百個據點）。
+              </p>
+            </div>
+
+            <!-- [可替換] 經歷 3 -->
+            <div class="timeline-item">
+              <div class="timeline-date">PRIOR EXPERIENCE</div>
+              <h4 class="timeline-role">資訊行政與專案執行</h4>
+              <div class="timeline-company">資訊管理與大型活動支援</div>
+              <p class="timeline-desc">
+                負責單位資訊設備管理、公文流程與數百人規模大型活動之統籌支援，培養嚴謹的跨團隊溝通能力。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：專業技能 -->
+        <div>
+          <h3 class="sub-heading">核心技術棧</h3>
+          <div class="skills-grid">
+            <div class="skill-card">
+              <h4>☁️ 雲端服務與虛擬化平台</h4>
+              <div class="skill-tags">
+                <span class="tag">AWS (EC2 / Amplify)</span>
+                <span class="tag">Linux (Red Hat RHCSA / Ubuntu)</span>
+                <span class="tag">Proxmox VE (PVE)</span>
+                <span class="tag">Docker 容器化</span>
+              </div>
+            </div>
+
+            <div class="skill-card">
+              <h4>🌐 網路工程與資安架構</h4>
+              <div class="skill-tags">
+                <span class="tag">Cisco / HPE / Zyxel</span>
+                <span class="tag">VLAN 與路由規劃</span>
+                <span class="tag">WireGuard / Tailscale VPN</span>
+                <span class="tag">網路架設乙級</span>
+              </div>
+            </div>
+
+            <div class="skill-card">
+              <h4>🗄️ 資料庫與企業系統維運</h4>
+              <div class="skill-tags">
+                <span class="tag">PostgreSQL</span>
+                <span class="tag">Windows Server 2025</span>
+                <span class="tag">ERP 系統部署</span>
+                <span class="tag">Sysinternals 診斷</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 精選專案（Projects） ==================== -->
+  <section class="projects-section" id="projects">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">FEATURED PROJECTS</span>
+        <h2 class="section-title">實戰專案與架構</h2>
+      </div>
+
+      <div class="projects-grid reveal">
+        <!-- [可替換] 專案 1 -->
+        <article class="project-card">
+          <div>
+            <span class="project-tag">CLOUD &amp; ERP</span>
+            <h3 class="project-title">AWS 雲端與企業系統混合部署</h3>
+            <p class="project-desc">
+              規劃 Windows Server 2025 EC2 執行個體與 PostgreSQL 資料庫架構，結合 AWS Amplify 建置現代化企業系統與 API 服務。
+            </p>
+          </div>
+          <div class="project-footer">
+            <span class="project-tech">AWS · PostgreSQL · Windows Server</span>
+            <a href="#contact" class="project-link">了解更多 →</a>
+          </div>
+        </article>
+
+        <!-- [可替換] 專案 2 -->
+        <article class="project-card">
+          <div>
+            <span class="project-tag">NETWORK INFRASTRUCTURE</span>
+            <h3 class="project-title">大型區域骨幹網路設備汰換專案</h3>
+            <p class="project-desc">
+              協助執行跨越 145 個據點、超過 300 台網路交換器之升級與設定配置，確保切換過程平順且網路骨幹穩定運作。
+            </p>
+          </div>
+          <div class="project-footer">
+            <span class="project-tech">Cisco · HPE · VLAN</span>
+            <a href="#contact" class="project-link">了解更多 →</a>
+          </div>
+        </article>
+
+        <!-- [可替換] 專案 3 -->
+        <article class="project-card">
+          <div>
+            <span class="project-tag">HOMELAB &amp; VIRTUALIZATION</span>
+            <h3 class="project-title">PVE 虛擬化與遠端安全內網實驗室</h3>
+            <p class="project-desc">
+              運用 Proxmox VE 建置 Ubuntu 24.04 虛擬機叢集與 Docker 容器服務，搭配 QNAP NAS 與 Tailscale 打造安全跨網存取環境。
+            </p>
+          </div>
+          <div class="project-footer">
+            <span class="project-tech">Proxmox VE · Docker · Tailscale</span>
+            <a href="#contact" class="project-link">了解更多 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 聯絡方式與頁尾（Contact & Footer） ==================== -->
+  <footer class="contact-section" id="contact">
+    <div class="container reveal">
+      <div class="contact-box">
+        <span class="section-tag">CONTACT</span>
+        <h2>歡迎與李維 Willy 交流</h2>
+        <p>
+          無論是雲端架構、網路維運、ERP 系統整合，或是想聊聊潛水與海洋旅遊，都歡迎隨時來信！
+        </p>
+
+        <!-- [可替換] 填入你的真實 Email -->
+        <a href="mailto:willy@example.com" class="btn-primary">☀️ 發送 Email 給我</a>
+
+        <!-- [可替換] 填入你的 GitHub 與 LinkedIn 網址 -->
+        <div class="social-links">
+          <a href="https://github.com" target="_blank" rel="noopener" class="social-btn">GitHub</a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener" class="social-btn">LinkedIn</a>
+          <a href="mailto:willy@example.com" class="social-btn">willy@example.com</a>
+        </div>
+      </div>
+
+      <div class="copyright">
+        © 2026 李維 Willy Li. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JavaScript 互動腳本 ==================== -->
+  <script>
+    // 1. 手機版選單開關
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      menuToggle.textContent = navLinks.classList.contains('open') ? '✕' : '☰';
+    });
+
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuToggle.textContent = '☰';
+      });
+    });
+
+    // 2. 滾動進場動畫
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // 3. 首頁微幅視差滾動
+    const heroParallax = document.getElementById('heroParallax');
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      if (scrollY < window.innerHeight) {
+        heroParallax.style.transform = `translateY(${scrollY * 0.22}px)`;
+        heroParallax.style.opacity = `${1 - scrollY / (window.innerHeight * 0.85)}`;
+      }
+    });
+  </script>
+</body>
+</html>
